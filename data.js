@@ -13,8 +13,8 @@ window.EM = {
       b: "hep",
       title: "Liver Cirrhosis",
       sub: "Explained simply",
-      dur: "3:20",
-      src: "video/cirrhosis-sample.mp4"
+      dur: "18:21",
+      src: "video/cirrhosis.mp4"
     },
     {
       id: "stroke",
