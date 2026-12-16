@@ -15,6 +15,14 @@ window.EM = {
       sub: "Explained simply",
       dur: "3:20",
       src: "video/cirrhosis-sample.mp4"
+    },
+    {
+      id: "stroke",
+      b: "neuro",
+      title: "Stroke",
+      sub: "Explained simply",
+      dur: "12:58",
+      src: "video/stroke.mp4"
     }
   ]
 };
