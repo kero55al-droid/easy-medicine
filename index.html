@@ -2,43 +2,99 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>فيديوهات الدراسة — كيرو وافدي</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Easy Medicine</title>
+<meta name="theme-color" content="#0f7b6c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Easy Medicine">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
-  :root { color-scheme: light; }
-  * { box-sizing: border-box; }
+  :root {
+    --teal: #0f7b6c;
+    --teal-soft: #e3f2ef;
+    --coral: #ef6f5a;
+    --ink: #16232b;
+    --muted: #66727d;
+    --line: #e2e7e8;
+    --bg: #f4f6f6;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
   body {
-    margin: 0; background: #f5f6f8; color: #1d2330;
+    background: var(--bg);
+    color: var(--ink);
     font-family: "Segoe UI", Tahoma, Arial, sans-serif;
-    line-height: 1.7;
+    font-size: 18px;
+    line-height: 1.6;
+    padding-bottom: env(safe-area-inset-bottom);
   }
-  main { max-width: 720px; margin: 0 auto; padding: 40px 20px 64px; }
-  h1 { font-size: 26px; margin: 0 0 4px; font-weight: 700; }
-  .name { color: #5b6472; font-size: 15px; margin: 0 0 28px; }
-  .list { list-style: none; margin: 0; padding: 0; }
-  .list li {
-    background: #fff; border: 1px solid #e3e6ec; border-radius: 12px;
-    padding: 16px 18px; margin-bottom: 12px;
+  header {
+    background: var(--teal);
+    color: #fff;
+    padding: 22px 20px 18px;
+    padding-top: calc(22px + env(safe-area-inset-top));
   }
-  .list a { color: #14418c; text-decoration: none; font-size: 17px; font-weight: 600; }
-  .list a:hover { text-decoration: underline; }
-  .meta { display: block; color: #6b7484; font-size: 13px; margin-top: 4px; }
-  .hint { color: #6b7484; font-size: 13px; margin-top: 22px; }
+  header .app { font-size: 26px; font-weight: 700; letter-spacing: .2px; }
+  header .name { font-size: 15px; opacity: .85; margin-top: 2px; }
+  main { max-width: 720px; margin: 0 auto; padding: 18px 16px 40px; }
+  .branch {
+    display: flex; align-items: center; gap: 10px;
+    margin: 22px 4px 10px; font-size: 17px; font-weight: 700; color: var(--teal);
+  }
+  .branch::before {
+    content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--coral);
+    flex: none;
+  }
+  .rows { display: flex; flex-direction: column; gap: 10px; }
+  .row {
+    display: flex; align-items: center; gap: 14px; width: 100%;
+    background: #fff; border: 1px solid var(--line); border-radius: 14px;
+    padding: 16px 18px; text-align: right; font: inherit; color: inherit;
+    cursor: pointer;
+  }
+  .row:active { background: #fafcfc; }
+  .row .play {
+    flex: none; width: 42px; height: 42px; border-radius: 50%;
+    background: var(--teal-soft); display: flex; align-items: center; justify-content: center;
+  }
+  .row .play::after {
+    content: ""; display: block; width: 0; height: 0;
+    border-top: 8px solid transparent; border-bottom: 8px solid transparent;
+    border-right: 13px solid var(--teal); margin-left: -3px;
+  }
+  .row .txt { flex: 1; min-width: 0; }
+  .row .title { display: block; font-size: 19px; font-weight: 600; }
+  .row .meta { display: block; font-size: 14px; color: var(--muted); margin-top: 3px; }
+  .empty { color: var(--muted); padding: 20px 4px; }
+
+  /* player */
+  .player { max-width: 720px; margin: 0 auto; padding: 14px 14px 40px; }
+  .back {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: #fff; border: 1px solid var(--line); border-radius: 999px;
+    padding: 10px 18px; font: inherit; font-weight: 600; color: var(--teal);
+    cursor: pointer; margin-bottom: 14px;
+  }
+  .back::before { content: "\2039"; font-size: 24px; line-height: 1; margin-top: -3px; }
+  .ptitle { font-size: 21px; font-weight: 700; margin: 2px 4px 4px; }
+  .pmeta { font-size: 14px; color: var(--muted); margin: 0 4px 14px; }
+  .frame { background: #000; border-radius: 14px; overflow: hidden; }
+  video { display: block; width: 100%; height: auto; background: #000; }
+  .hint { color: var(--muted); font-size: 14px; margin: 14px 4px 0; }
 </style>
 </head>
 <body>
-<main>
-  <h1>فيديوهات الدراسة</h1>
-  <p class="name">كيرو وافدي</p>
+<header>
+  <div class="app">Easy Medicine</div>
+  <div class="name">كيرو وافدي</div>
+</header>
+<main id="view"></main>
 
-  <ul class="list">
-    <li>
-      <a href="video/cirrhosis-sample.mp4">تليف الكبد ومضاعفاته — شرح مبسط</a>
-      <span class="meta">مدة الفيديو 3:20</span>
-    </li>
-  </ul>
-
-  <p class="hint">اضغط على عنوان الفيديو لمشاهدته.</p>
-</main>
+<script src="data.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
