@@ -39,7 +39,6 @@
     padding-top: calc(22px + env(safe-area-inset-top));
   }
   header .app { font-size: 26px; font-weight: 700; letter-spacing: .2px; }
-  header .name { font-size: 15px; opacity: .85; margin-top: 2px; }
   main { max-width: 720px; margin: 0 auto; padding: 18px 16px 40px; }
   .branch {
     display: flex; align-items: center; gap: 10px;
@@ -57,6 +56,7 @@
     cursor: pointer;
   }
   .row:active { background: #fafcfc; }
+  .row .chev { flex: none; width: 42px; text-align: center; font-size: 24px; line-height: 1; color: var(--teal); }
   .row .play {
     flex: none; width: 42px; height: 42px; border-radius: 50%;
     background: var(--teal-soft); display: flex; align-items: center; justify-content: center;
@@ -80,6 +80,7 @@
     cursor: pointer; margin-bottom: 14px;
   }
   .back::before { content: "\2039"; font-size: 24px; line-height: 1; margin-top: -3px; }
+  .bhead { font-size: 24px; font-weight: 700; margin: 4px 4px 14px; }
   .ptitle { font-size: 21px; font-weight: 700; margin: 2px 4px 4px; }
   .pmeta { font-size: 14px; color: var(--muted); margin: 0 4px 14px; }
   .frame { background: #000; border-radius: 14px; overflow: hidden; }
@@ -103,7 +104,6 @@
 <body>
 <header>
   <div class="app">Easy Medicine</div>
-  <div class="name">كيرو وافدي</div>
 </header>
 <main id="view"></main>
 

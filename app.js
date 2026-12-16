@@ -17,15 +17,6 @@
   }
   function saveNum(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) {} }
 
-  /* videos in the order they appear on the home screen: by branch, then orphans */
-  var order = [];
-  D.branches.forEach(function (b) {
-    D.videos.forEach(function (v) { if (v.b === b.id) order.push(v.id); });
-  });
-  D.videos.forEach(function (v) { if (order.indexOf(v.id) < 0) order.push(v.id); });
-
-  var cameFromList = false;
-
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
@@ -37,10 +28,34 @@
     return null;
   }
 
-  function neighbour(id, step) {
-    var i = order.indexOf(id);
-    if (i < 0 || !order.length) return null;
-    return videoById(order[(i + step + order.length) % order.length]);
+  /* the branches that actually hold videos, in the order the data lists them,
+     with any video whose branch is not declared collected under "Videos" */
+  function groups() {
+    var out = [];
+    D.branches.forEach(function (b) {
+      var list = D.videos.filter(function (v) { return v.b === b.id; });
+      out.push({ id: b.id, name: b.name, videos: list });
+    });
+    var known = {};
+    D.branches.forEach(function (b) { known[b.id] = 1; });
+    var orphans = D.videos.filter(function (v) { return !known[v.b]; });
+    if (orphans.length) out.push({ id: "_", name: "Videos", videos: orphans });
+    return out;
+  }
+
+  function groupById(id) {
+    var g = groups();
+    for (var i = 0; i < g.length; i++) if (g[i].id === id) return g[i];
+    return null;
+  }
+
+  function neighbour(current, step) {
+    var g = groupById(current.b) || groups()[0];
+    if (!g || !g.videos.length) return null;
+    var i = -1;
+    g.videos.forEach(function (v, k) { if (v.id === current.id) i = k; });
+    if (i < 0) return null;
+    return g.videos[(i + step + g.videos.length) % g.videos.length];
   }
 
   /* ---------- audio: element volume plus a boost above 100% ---------- */
@@ -54,8 +69,8 @@
       actx = new AC();
       var src = actx.createMediaElementSource(video);
       gain = actx.createGain();
-      limiter = actx.createDynamicsCompressor();   /* keeps the boost from clipping */
-      limiter.threshold.value = -1;      /* only the peaks are caught */
+      limiter = actx.createDynamicsCompressor();
+      limiter.threshold.value = -1;
       limiter.knee.value = 0;
       limiter.ratio.value = 20;
       limiter.attack.value = 0.002;
@@ -74,10 +89,7 @@
   function applyVolume() {
     var v = document.getElementById("vid");
     var g = Math.max(0, Math.min(200, vol)) / 100;
-    if (v) {
-      /* the element stays at full volume; the gain node does the work */
-      v.volume = 1;
-    }
+    if (v) v.volume = 1;
     if (gain) gain.gain.value = g;
     var out = document.getElementById("volout");
     if (out) out.textContent = Math.round(vol) + "%";
@@ -87,7 +99,6 @@
     if (sl && Math.round(parseFloat(sl.value)) !== Math.round(vol)) sl.value = String(vol);
   }
 
-  /* measured output level, for checking the boost is real */
   window.__emLevel = function () {
     if (!analyser) return null;
     analyser.getFloatTimeDomainData(buf);
@@ -96,19 +107,37 @@
     return Math.sqrt(sum / buf.length);
   };
 
-  /* ---------- home ---------- */
+  /* ---------- home: branches only ---------- */
   function screenHome() {
     document.title = "Easy Medicine";
-    if (!D.videos.length) {
+    var g = groups();
+    if (!g.length) {
       view.innerHTML = '<p class="empty">لا توجد فيديوهات بعد.</p>';
       return;
     }
-    var h = "";
-    D.branches.forEach(function (b) {
-      var list = D.videos.filter(function (v) { return v.b === b.id; });
-      if (!list.length) return;
-      h += '<div class="branch">' + esc(b.name) + "</div><div class=\"rows\">";
-      list.forEach(function (v) {
+    var h = '<div class="rows" style="margin-top:6px">';
+    g.forEach(function (b) {
+      h += '<button class="row" data-branch="' + esc(b.id) + '">'
+        + '<span class="chev" aria-hidden="true" dir="ltr">&#8592;</span>'
+        + '<span class="txt"><span class="title">' + esc(b.name) + "</span>"
+        + '<span class="meta" dir="ltr">' + b.videos.length + (b.videos.length === 1 ? " video" : " videos") + "</span></span>"
+        + "</button>";
+    });
+    h += "</div>";
+    view.innerHTML = h;
+  }
+
+  /* ---------- branch: its videos ---------- */
+  function screenBranch(g) {
+    document.title = g.name + " — Easy Medicine";
+    var h = '<div class="player">'
+      + '<button class="back" id="backbtn">رجوع</button>'
+      + '<div class="bhead">' + esc(g.name) + "</div>";
+    if (!g.videos.length) {
+      h += '<p class="empty">لا توجد فيديوهات في هذا القسم بعد.</p>';
+    } else {
+      h += '<div class="rows">';
+      g.videos.forEach(function (v) {
         h += '<button class="row" data-id="' + esc(v.id) + '">'
           + '<span class="play" aria-hidden="true"></span>'
           + '<span class="txt"><span class="title">' + esc(v.title) + "</span>"
@@ -116,21 +145,10 @@
           + "</button>";
       });
       h += "</div>";
-    });
-    var known = {};
-    D.branches.forEach(function (b) { known[b.id] = 1; });
-    var orphans = D.videos.filter(function (v) { return !known[v.b]; });
-    if (orphans.length) {
-      h += '<div class="branch">Videos</div><div class="rows">';
-      orphans.forEach(function (v) {
-        h += '<button class="row" data-id="' + esc(v.id) + '">'
-          + '<span class="play" aria-hidden="true"></span>'
-          + '<span class="txt"><span class="title">' + esc(v.title) + "</span>"
-          + '<span class="meta">' + esc(v.dur || "") + "</span></span></button>";
-      });
-      h += "</div>";
     }
+    h += "</div>";
     view.innerHTML = h;
+    document.getElementById("backbtn").addEventListener("click", leaveTo);
   }
 
   /* ---------- player ---------- */
@@ -163,7 +181,7 @@
 
     var vid = document.getElementById("vid");
     vid.playbackRate = speed;
-    document.getElementById("backbtn").addEventListener("click", leavePlayer);
+    document.getElementById("backbtn").addEventListener("click", leaveTo);
     vid.addEventListener("play", function () { audioGraph(vid); applyVolume(); });
     document.getElementById("vol").addEventListener("input", function (e) {
       vol = parseFloat(e.target.value);
@@ -188,9 +206,12 @@
 
   function fmtSpeed(s) { return (s === 1 ? "1" : String(s)) + "×"; }
 
-  function leavePlayer() {
-    if (cameFromList && history.length > 1) history.back();
-    else { cameFromList = false; go("#/"); }
+  /* back: the phone's back button if we came through the app, else the parent screen */
+  function leaveTo() {
+    if (history.length > 1) { history.back(); return; }
+    var r = currentRoute();
+    if (r.n === "player") go("#/b/" + encodeURIComponent(r.video.b));
+    else go("#/");
   }
 
   /* ---------- gestures ---------- */
@@ -249,10 +270,10 @@
 
       if (Math.abs(dy) > Math.abs(dx) * 1.4) return;
       if (Math.abs(dx) < SWIPE) return;
-      if (s.edge) { leavePlayer(); return; }
+      if (s.edge) { leaveTo(); return; }
       if (s.bar) return;
 
-      var next = neighbour(current.id, dx < 0 ? 1 : -1);
+      var next = neighbour(current, dx < 0 ? 1 : -1);
       if (next) showVideo(next.id);
     }
 
@@ -261,7 +282,7 @@
     root.addEventListener("touchend", onEnd, { passive: true });
   }
 
-  /* change video without stacking history entries, so back still goes to the list */
+  /* change video without stacking history, so back still returns to the branch */
   function showVideo(id) {
     var target = "#/v/" + encodeURIComponent(id);
     if (history.replaceState) { history.replaceState(null, "", target); render(); }
@@ -274,21 +295,34 @@
     else location.hash = hash;
   }
 
-  function render() {
-    var m = /^#\/v\/(.+)$/.exec(location.hash || "");
-    if (m) {
-      var v = videoById(decodeURIComponent(m[1]));
-      if (v) { screenPlayer(v); window.scrollTo(0, 0); return; }
+  function currentRoute() {
+    var h = location.hash || "";
+    var mv = /^#\/v\/(.+)$/.exec(h);
+    if (mv) {
+      var v = videoById(decodeURIComponent(mv[1]));
+      if (v) return { n: "player", video: v };
     }
-    screenHome();
+    var mb = /^#\/b\/(.+)$/.exec(h);
+    if (mb) {
+      var g = groupById(decodeURIComponent(mb[1]));
+      if (g) return { n: "branch", group: g };
+    }
+    return { n: "home" };
+  }
+
+  function render() {
+    var r = currentRoute();
+    if (r.n === "player") screenPlayer(r.video);
+    else if (r.n === "branch") screenBranch(r.group);
+    else screenHome();
     window.scrollTo(0, 0);
   }
 
   view.addEventListener("click", function (e) {
-    var el = e.target.closest("[data-id]");
-    if (!el) return;
-    cameFromList = true;
-    go("#/v/" + encodeURIComponent(el.getAttribute("data-id")));
+    var br = e.target.closest("[data-branch]");
+    if (br) { go("#/b/" + encodeURIComponent(br.getAttribute("data-branch"))); return; }
+    var vd = e.target.closest("[data-id]");
+    if (vd) { go("#/v/" + encodeURIComponent(vd.getAttribute("data-id"))); }
   });
 
   window.addEventListener("hashchange", render);
