@@ -98,6 +98,28 @@
   .volnote { display: flex; align-items: center; gap: 8px; }
   .tag { background: #fdeae6; color: #b83b26; border-radius: 999px; padding: 3px 10px; font-size: 13px; font-weight: 700; }
   .volhint { font-size: 13px; color: var(--muted); }
+  .vrow { display: flex; align-items: stretch; gap: 8px; }
+  .vrow .row { flex: 1; }
+  .dlbtn {
+    flex: none; width: 74px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 2px; background: #fff; border: 1px solid var(--line); border-radius: 14px; cursor: pointer;
+    font: inherit; font-size: 11px; color: var(--teal); font-weight: 600; padding: 6px 4px;
+  }
+  .dlbtn .dlicon { font-size: 18px; line-height: 1; }
+  .dlbtn .dltxt { font-size: 10.5px; text-align: center; line-height: 1.2; color: var(--muted); }
+  .dlbtn.done { background: var(--teal-soft); border-color: var(--teal); }
+  .dlbtn.done .dlicon, .dlbtn.done .dltxt { color: var(--teal); }
+  .dlbtn.busy { background: #fdf1ee; border-color: var(--coral); }
+  .dlrow { margin-top: 12px; }
+  .dlwide {
+    width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;
+    background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 13px 16px;
+    font: inherit; font-size: 16px; font-weight: 600; color: var(--teal); cursor: pointer;
+  }
+  .dlwide .dlicon { font-size: 18px; }
+  .dlwide .dltxt { color: var(--ink); }
+  .dlwide.done { background: var(--teal-soft); border-color: var(--teal); }
+  .dlwide.busy { background: #fdf1ee; border-color: var(--coral); }
   .hint { color: var(--muted); font-size: 14px; margin: 14px 4px 0; }
 </style>
 </head>

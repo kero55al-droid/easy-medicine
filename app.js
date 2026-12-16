@@ -23,6 +23,134 @@
     });
   }
 
+  /* ---------- downloads: bytes kept in IndexedDB, videos never in the service worker ---------- */
+  var DB_NAME = "em-videos", STORE = "files", dbp = null, curObjectUrl = null;
+  var dlState = {}, dlPct = {};
+
+  function idb() {
+    if (dbp) return dbp;
+    dbp = new Promise(function (res, rej) {
+      var r = indexedDB.open(DB_NAME, 1);
+      r.onupgradeneeded = function () { r.result.createObjectStore(STORE, { keyPath: "id" }); };
+      r.onsuccess = function () { res(r.result); };
+      r.onerror = function () { rej(r.error); };
+    });
+    return dbp;
+  }
+
+  function idbGet(id) {
+    return idb().then(function (d) {
+      return new Promise(function (res, rej) {
+        var t = d.transaction(STORE, "readonly").objectStore(STORE).get(id);
+        t.onsuccess = function () { res(t.result || null); };
+        t.onerror = function () { rej(t.error); };
+      });
+    });
+  }
+
+  function idbPut(id, blob) {
+    return idb().then(function (d) {
+      return new Promise(function (res, rej) {
+        var t = d.transaction(STORE, "readwrite").objectStore(STORE).put({ id: id, blob: blob, size: blob.size, ts: Date.now() });
+        t.onsuccess = function () { res(true); };
+        t.onerror = function () { rej(t.error); };
+      });
+    });
+  }
+
+  function idbDel(id) {
+    return idb().then(function (d) {
+      return new Promise(function (res) {
+        var t = d.transaction(STORE, "readwrite").objectStore(STORE).delete(id);
+        t.onsuccess = function () { res(true); };
+        t.onerror = function () { res(false); };
+      });
+    });
+  }
+
+  /* the browser's own save: an anchor with download, which Android saves straight to Downloads
+     and iOS Safari turns into the "Save to Files" sheet */
+  function saveToDevice(blob, name) {
+    try {
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = name;
+      a.rel = "noopener";
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 60000);
+    } catch (e) {}
+  }
+
+  function fetchWithProgress(v, onPct) {
+    return fetch(v.src, { cache: "no-store" }).then(function (res) {
+      if (!res.ok) throw new Error("http " + res.status);
+      var total = parseInt(res.headers.get("content-length") || "0", 10);
+      if (!res.body || !res.body.getReader) {
+        return res.blob().then(function (b) { onPct(1); return b; });
+      }
+      var reader = res.body.getReader(), chunks = [], got = 0;
+      function pump() {
+        return reader.read().then(function (r) {
+          if (r.done) return new Blob(chunks, { type: "video/mp4" });
+          chunks.push(r.value);
+          got += r.value.length;
+          onPct(total ? Math.min(1, got / total) : 0);
+          return pump();
+        });
+      }
+      return pump();
+    });
+  }
+
+  function startDownload(v, redraw) {
+    if (dlState[v.id] === "downloading") return;
+    dlState[v.id] = "downloading";
+    dlPct[v.id] = 0;
+    redraw();
+    fetchWithProgress(v, function (p) {
+      dlPct[v.id] = p;
+      redraw();
+    }).then(function (blob) {
+      return idbPut(v.id, blob).then(function () {
+        dlState[v.id] = "done";
+        dlPct[v.id] = 1;
+        saveToDevice(blob, (v.id || "video") + ".mp4");
+        redraw();
+      });
+    }).catch(function () {
+      dlState[v.id] = "error";
+      redraw();
+    });
+  }
+
+  /* fill in the states we already have on this device */
+  function refreshStates(ids, redraw) {
+    ids.forEach(function (id) {
+      if (dlState[id] === "downloading" || dlState[id] === "done") return;
+      idbGet(id).then(function (rec) {
+        if (rec && rec.blob) { dlState[id] = "done"; redraw(); }
+      }).catch(function () {});
+    });
+  }
+
+  function dlLabel(v) {
+    var st = dlState[v.id];
+    if (st === "downloading") return "جارٍ التحميل " + Math.round((dlPct[v.id] || 0) * 100) + "%";
+    if (st === "done") return "محفوظ على الجهاز";
+    if (st === "error") return "فشل التحميل · إعادة";
+    return "تحميل";
+  }
+
+  function dlButton(v, cls) {
+    var st = dlState[v.id] || "none";
+    return '<button class="' + cls + (st === "done" ? " done" : "") + (st === "downloading" ? " busy" : "") + '"'
+      + ' data-dl="' + esc(v.id) + '" aria-label="تحميل الفيديو">'
+      + '<span class="dlicon" aria-hidden="true">' + (st === "done" ? "&#10003;" : "&#8595;") + "</span>"
+      + '<span class="dltxt">' + esc(dlLabel(v)) + "</span></button>";
+  }
+
   function videoById(id) {
     for (var i = 0; i < D.videos.length; i++) if (D.videos[i].id === id) return D.videos[i];
     return null;
@@ -138,17 +266,18 @@
     } else {
       h += '<div class="rows">';
       g.videos.forEach(function (v) {
-        h += '<button class="row" data-id="' + esc(v.id) + '">'
+        h += '<div class="vrow"><button class="row" data-id="' + esc(v.id) + '">'
           + '<span class="play" aria-hidden="true"></span>'
           + '<span class="txt"><span class="title">' + esc(v.title) + "</span>"
-          + '<span class="meta">' + esc(v.dur || "") + "</span></span>"
-          + "</button>";
+          + '<span class="meta">' + esc(v.dur || "") + (dlState[v.id] === "done" ? " · &#10003; على الجهاز" : "") + "</span></span>"
+          + "</button>" + dlButton(v, "dlbtn") + "</div>";
       });
       h += "</div>";
     }
     h += "</div>";
     view.innerHTML = h;
     document.getElementById("backbtn").addEventListener("click", leaveTo);
+    refreshStates(g.videos.map(function (v) { return v.id; }), render);
   }
 
   /* ---------- player ---------- */
@@ -175,12 +304,22 @@
       + '<div class="volnote"><span class="tag" id="voltag"' + (vol > 100 ? "" : ' style="display:none"') + ">أعلى من الطبيعي</span>"
       + '<span class="volhint">حتى 200% للفيديوهات الهادية</span></div>'
       + "</div>"
-      + '<p class="hint">يحتاج الفيديو اتصالاً بالإنترنت أثناء المشاهدة · اسحب يميناً أو يساراً للفيديو التالي</p>'
+      + '<div class="dlrow">' + dlButton(v, "dlwide") + "</div>"
+      + '<p class="hint">حمّل الفيديو مرة واحدة ليتفرج عليه بدون إنترنت · اسحب يميناً أو يساراً للفيديو التالي</p>'
       + "</div>";
     view.innerHTML = h;
 
     var vid = document.getElementById("vid");
     vid.playbackRate = speed;
+    if (curObjectUrl) { try { URL.revokeObjectURL(curObjectUrl); } catch (e) {} curObjectUrl = null; }
+    /* a downloaded video plays from the device, not from the network */
+    idbGet(v.id).then(function (rec) {
+      if (rec && rec.blob) {
+        dlState[v.id] = "done";
+        curObjectUrl = URL.createObjectURL(rec.blob);
+        vid.src = curObjectUrl;
+      }
+    }).catch(function () {});
     document.getElementById("backbtn").addEventListener("click", leaveTo);
     vid.addEventListener("play", function () { audioGraph(vid); applyVolume(); });
     document.getElementById("vol").addEventListener("input", function (e) {
@@ -202,6 +341,7 @@
     });
     applyVolume();
     bindGestures(document.getElementById("player"), vid, v);
+    refreshStates([v.id], render);
   }
 
   function fmtSpeed(s) { return (s === 1 ? "1" : String(s)) + "×"; }
@@ -319,6 +459,14 @@
   }
 
   view.addEventListener("click", function (e) {
+    var dl = e.target.closest("[data-dl]");
+    if (dl) {
+      e.preventDefault();
+      e.stopPropagation();
+      var dv = videoById(dl.getAttribute("data-dl"));
+      if (dv) startDownload(dv, render);
+      return;
+    }
     var br = e.target.closest("[data-branch]");
     if (br) { go("#/b/" + encodeURIComponent(br.getAttribute("data-branch"))); return; }
     var vd = e.target.closest("[data-id]");
