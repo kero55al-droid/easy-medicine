@@ -14,7 +14,15 @@ window.EM = {
       title: "Liver Cirrhosis",
       sub: "Explained simply",
       dur: "18:21",
-      src: "video/cirrhosis.mp4"
+      src: "video/cirrhosis-full.mp4"
+    },
+    {
+      id: "headache",
+      b: "neuro",
+      title: "Headache",
+      sub: "Explained simply",
+      dur: "9:35",
+      src: "video/headache.mp4"
     },
     {
       id: "stroke",
