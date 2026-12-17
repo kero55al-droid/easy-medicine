@@ -70,7 +70,7 @@ window.EM = {
       title: "GIT",
       sub: "Explained simply",
       dur: "32:56",
-      src: "video/git.mp4"
+      src: "video/gastrointestinal.mp4"
     },
     {
       id: "stroke",
