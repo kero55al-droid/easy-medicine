@@ -41,6 +41,14 @@ window.EM = {
       src: "video/headache.mp4"
     },
     {
+      id: "neuropathy-sum",
+      b: "neuro",
+      title: "Peripheral Neuropathy — Summary",
+      sub: "Quick revision",
+      dur: "6:21",
+      src: "video/peripheral-neuropathy-summary.mp4"
+    },
+    {
       id: "neuropathy",
       b: "neuro",
       title: "Peripheral Neuropathy",
