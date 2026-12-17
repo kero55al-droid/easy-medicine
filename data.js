@@ -9,6 +9,14 @@ window.EM = {
   ],
   videos: [
     {
+      id: "nephrology",
+      b: "neph",
+      title: "Nephrology",
+      sub: "Explained simply",
+      dur: "23:18",
+      src: "video/nephrology.mp4"
+    },
+    {
       id: "cirrhosis",
       b: "hep",
       title: "Liver Cirrhosis",
