@@ -1,5 +1,5 @@
 /* Easy Medicine — app shell cache. Videos stream, so they are not cached. */
-var CACHE = "easy-medicine-v14";
+var CACHE = "easy-medicine-v15";
 var SHELL = ["./", "index.html", "app.js", "data.js", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", function (e) {
