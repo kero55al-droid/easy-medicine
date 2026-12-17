@@ -25,6 +25,14 @@ window.EM = {
       src: "video/cirrhosis-full.mp4"
     },
     {
+      id: "headache-sum",
+      b: "neuro",
+      title: "Headache — Summary",
+      sub: "Quick revision",
+      dur: "6:31",
+      src: "video/headache-summary.mp4"
+    },
+    {
       id: "headache",
       b: "neuro",
       title: "Headache",
