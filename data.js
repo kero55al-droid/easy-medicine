@@ -9,6 +9,14 @@ window.EM = {
   ],
   videos: [
     {
+      id: "nephrology-sum",
+      b: "neph",
+      title: "Nephrology — Summary",
+      sub: "Quick revision",
+      dur: "5:15",
+      src: "video/nephrology-summary.mp4"
+    },
+    {
       id: "nephrology",
       b: "neph",
       title: "Nephrology",
