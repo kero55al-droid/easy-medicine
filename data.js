@@ -57,6 +57,14 @@ window.EM = {
       src: "video/peripheral-neuropathy.mp4"
     },
     {
+      id: "muscle-sum",
+      b: "neuro",
+      title: "Muscle Disorders — Summary",
+      sub: "Quick revision",
+      dur: "6:24",
+      src: "video/muscle-disorders-summary.mp4"
+    },
+    {
       id: "muscle",
       b: "neuro",
       title: "Muscle Disorders",
