@@ -121,6 +121,14 @@ window.EM = {
       src: "video/cns-infection.mp4"
     },
     {
+      id: "gitvideo-sum",
+      b: "git",
+      title: "GIT — Summary",
+      sub: "Quick revision",
+      dur: "6:09",
+      src: "video/git-summary.mp4"
+    },
+    {
       id: "gitvideo",
       b: "git",
       title: "GIT",
