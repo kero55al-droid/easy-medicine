@@ -33,6 +33,14 @@ window.EM = {
       src: "video/peripheral-neuropathy.mp4"
     },
     {
+      id: "muscle",
+      b: "neuro",
+      title: "Muscle Disorders",
+      sub: "Explained simply",
+      dur: "16:45",
+      src: "video/muscle-disorders.mp4"
+    },
+    {
       id: "stroke",
       b: "neuro",
       title: "Stroke",
