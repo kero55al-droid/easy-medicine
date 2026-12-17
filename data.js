@@ -89,6 +89,14 @@ window.EM = {
       src: "video/myelin-disorders.mp4"
     },
     {
+      id: "cnsinfection-sum",
+      b: "neuro",
+      title: "CNS Infection — Summary",
+      sub: "Quick revision",
+      dur: "5:50",
+      src: "video/cns-infection-summary.mp4"
+    },
+    {
       id: "cnsinfection",
       b: "neuro",
       title: "CNS Infection",
