@@ -73,6 +73,14 @@ window.EM = {
       src: "video/gastrointestinal.mp4"
     },
     {
+      id: "stroke-sum",
+      b: "neuro",
+      title: "Stroke — Summary",
+      sub: "Quick revision",
+      dur: "7:35",
+      src: "video/stroke-summary.mp4"
+    },
+    {
       id: "stroke",
       b: "neuro",
       title: "Stroke",
