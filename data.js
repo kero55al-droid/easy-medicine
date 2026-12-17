@@ -65,6 +65,14 @@ window.EM = {
       src: "video/cns-infection.mp4"
     },
     {
+      id: "gitvideo",
+      b: "git",
+      title: "GIT",
+      sub: "Explained simply",
+      dur: "32:56",
+      src: "video/git.mp4"
+    },
+    {
       id: "stroke",
       b: "neuro",
       title: "Stroke",
