@@ -73,6 +73,14 @@ window.EM = {
       src: "video/muscle-disorders.mp4"
     },
     {
+      id: "myelin-sum",
+      b: "neuro",
+      title: "Introduction to Myelin Disorders — Summary",
+      sub: "Quick revision",
+      dur: "6:13",
+      src: "video/myelin-disorders-summary.mp4"
+    },
+    {
       id: "myelin",
       b: "neuro",
       title: "Introduction to Myelin Disorders",
