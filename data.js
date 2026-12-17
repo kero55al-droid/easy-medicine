@@ -17,6 +17,14 @@ window.EM = {
       src: "video/nephrology.mp4"
     },
     {
+      id: "cirrhosis-sum",
+      b: "hep",
+      title: "Liver Cirrhosis — Summary",
+      sub: "Quick revision",
+      dur: "6:30",
+      src: "video/cirrhosis-summary.mp4"
+    },
+    {
       id: "cirrhosis",
       b: "hep",
       title: "Liver Cirrhosis",
